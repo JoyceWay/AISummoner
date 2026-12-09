@@ -1102,6 +1102,146 @@
     .scale-grid { grid-template-columns: 1fr; }
     .btn-nav-cta { display: none; }
   }
+
+  /* =========================================================
+     V4.4 — HEADER + HERO PER MOCKUP
+     ========================================================= */
+  .brand-emblem { width: 40px; height: 40px; }
+  .brand-en { font-size: 19px; letter-spacing: 0.05em; }
+  .brand-cn { font-family: var(--sans); font-size: 11px; letter-spacing: 0.05em; color: var(--muted); }
+  .nav-links { gap: 20px; }
+  .nav-dot { color: var(--faint); font-size: 13px; align-self: center; }
+
+  .lang-switch { background: transparent; border: none; padding: 0; gap: 0; font-size: 12px; }
+  .lang-switch button { padding: 4px 6px; color: var(--faint); }
+  .lang-switch button.on,
+  [data-theme="day"] .lang-switch button.on { background: transparent; color: var(--ink); font-weight: 700; }
+  .lang-sep { color: var(--faint); opacity: 0.6; }
+
+  .theme-icon-btn { border-radius: 9px; color: var(--ink-soft); }
+  .theme-icon-btn svg { width: 16px; height: 16px; }
+  .theme-icon-btn .i-sun { display: none; }
+  [data-theme="day"] .theme-icon-btn .i-sun { display: block; }
+  [data-theme="day"] .theme-icon-btn .i-moon { display: none; }
+  .btn-nav-cta { font-weight: 600; letter-spacing: 0.02em; padding: 9px 16px; }
+
+  .hero-section { padding-top: 58px; }
+  .hero-grid { grid-template-columns: 0.94fr 1.1fr; gap: 56px; padding-bottom: 50px; }
+  .ex-badge { font-size: 11px; letter-spacing: 0.07em; border-radius: 6px; padding: 6px 12px; margin-bottom: 20px; }
+  .hero-title-zh { font-size: clamp(44px, 5vw, 66px); line-height: 1.08; margin-bottom: 6px; }
+  .hero-en-sublock {
+    font-family: var(--serif-en);
+    font-weight: 700;
+    color: var(--indigo);
+    letter-spacing: 0.02em;
+    font-size: clamp(24px, 2.6vw, 34px);
+    line-height: 1.1;
+    margin-bottom: 24px;
+  }
+  .hero-sub-zh { font-size: 21px; font-weight: 700; margin-bottom: 3px; }
+  .hero-sub-en { font-family: var(--sans); font-size: 12px; letter-spacing: 0.05em; margin-bottom: 18px; }
+  .hero-desc { font-size: 14.5px; line-height: 1.8; max-width: 520px; margin-bottom: 16px; }
+
+  .hero-list { list-style: none; display: grid; gap: 5px; margin: 0 0 26px; font-size: 14px; color: var(--ink); }
+  .hero-list li { position: relative; padding-left: 16px; }
+  .hero-list li::before {
+    content: ""; position: absolute; left: 2px; top: 0.78em;
+    width: 5px; height: 5px; border-radius: 50%; background: var(--ink-soft);
+  }
+  .hero-list .li-sep, .hero-list .li-en { color: var(--muted); }
+  [data-lang="en"] .hero-list .li-en { color: var(--ink); }
+
+  .hero-btns { margin-bottom: 18px; }
+  .btn-gallery { font-weight: 600; }
+  .hero-btns .btn-outline { border-color: var(--indigo); }
+
+  .lantern-tip { display: inline-flex; align-items: center; gap: 9px; font-size: 13.5px; color: var(--ochre); }
+  .lantern-tip i { width: 8px; height: 8px; border-radius: 50%; background: var(--terra); box-shadow: 0 0 8px var(--terra); }
+  .lantern-tip:hover { text-decoration: underline; }
+  .scroll-hint { display: block; width: fit-content; margin-top: 30px; font-size: 13px; color: var(--muted); }
+  .scroll-hint:hover { color: var(--ochre); }
+
+  /* framed artwork card with floating tools */
+  .art-showcase { display: block; }
+  .art-card {
+    position: relative;
+    background: var(--bg-elev);
+    border: 1px solid var(--line-strong);
+    border-radius: 16px;
+    padding: 8px;
+    box-shadow: var(--shadow-mat);
+  }
+  .art-card .art-mat { box-shadow: none; border-radius: 11px; padding: 16px; }
+  .art-card .art-mat:hover { transform: none; }
+  .art-tools {
+    position: absolute; top: -19px; left: 50%; transform: translateX(-50%);
+    display: flex; gap: 8px; z-index: 3;
+  }
+  .theme-seg {
+    display: inline-flex; background: var(--bg-elev); border: 1px solid var(--line-strong);
+    border-radius: 9px; padding: 3px; box-shadow: 0 6px 18px rgba(0, 0, 0, 0.28);
+  }
+  .theme-seg button {
+    display: inline-flex; align-items: center; gap: 6px; white-space: nowrap;
+    background: transparent; border: none; color: var(--muted);
+    font: inherit; font-size: 12.5px; padding: 5px 12px; border-radius: 6px; cursor: pointer;
+  }
+  .theme-seg button svg { width: 14px; height: 14px; }
+  .theme-seg button.on { background: var(--stone); color: var(--ink); }
+  .theme-seg button:not(.on):hover { color: var(--ochre); }
+  .zoom-chip {
+    width: 36px; height: 36px; border-radius: 9px; border: 1px solid var(--line-strong);
+    background: var(--bg-elev); color: var(--ink-soft); cursor: pointer;
+    display: inline-flex; align-items: center; justify-content: center;
+    box-shadow: 0 6px 18px rgba(0, 0, 0, 0.28); transition: all 0.2s;
+  }
+  .zoom-chip:hover { color: var(--ochre); border-color: var(--ochre); }
+  .art-caption {
+    display: flex; justify-content: space-between; align-items: center; gap: 10px 14px; flex-wrap: wrap;
+    padding: 12px 10px 5px; font-size: 12px; color: var(--ink-soft); line-height: 1.5;
+  }
+  .art-caption em { font-style: normal; color: var(--muted); }
+  .cap-right { display: inline-flex; align-items: center; gap: 10px; font-family: var(--mono); font-size: 11px; color: var(--muted); white-space: nowrap; }
+
+  /* guide bar: one centered row */
+  .guide-inner { justify-content: center; }
+  .guide-row { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 8px 16px; font-size: 13.5px; color: var(--ink); }
+  .guide-row a { display: inline-flex; align-items: baseline; gap: 6px; transition: color 0.2s; }
+  .guide-row a:hover { color: var(--ochre); }
+  .guide-row b { font-family: var(--mono); font-size: 11.5px; font-weight: 500; color: var(--ochre); }
+  .guide-row .g-en { font-family: var(--mono); font-size: 11.5px; letter-spacing: 0.04em; color: var(--muted); }
+  [data-lang="en"] .guide-row .g-en { color: var(--ink); }
+
+  /* mockup proportions: wider frame, compact first screen */
+  .container, .nav-bar, .guide-inner { max-width: 1380px; }
+  header { background: color-mix(in srgb, var(--bg-elev) 94%, transparent); }
+  .hero-section { padding-top: 46px; }
+  .hero-grid { grid-template-columns: minmax(0, 0.66fr) minmax(0, 1fr); gap: 56px; padding-bottom: 34px; }
+  .hero-btns { gap: 12px; }
+  .hero-btns .btn-gallery { font-size: 13.5px; gap: 6px; }
+  .hero-en-sublock { white-space: nowrap; font-size: clamp(22px, 2.3vw, 32px); margin-bottom: 18px; }
+  .hero-sub-en { margin-bottom: 14px; }
+  .hero-desc { margin-bottom: 12px; }
+  .hero-list { gap: 2px; margin-bottom: 22px; }
+  .hero-btns .btn-gallery { padding: 10px 18px; }
+  .hero-btns { margin-bottom: 14px; }
+  .scroll-hint { margin-top: 18px; }
+  .guide-inner { padding-top: 12px; padding-bottom: 12px; }
+  [data-lang="bi"] .hero-desc.en { margin-top: 0; font-size: 13.5px; color: var(--muted); }
+
+  @media (max-width: 1040px) {
+    .hero-grid { grid-template-columns: 1fr; gap: 46px; }
+    .nav-dot { display: none; }
+    .hero-en-sublock { white-space: normal; }
+  }
+  @media (max-width: 560px) {
+    .brand-emblem { width: 30px; height: 30px; }
+    .brand-en { font-size: 14.5px; }
+    .btn-nav-cta { display: none; }
+    .hero-btns .btn-gallery { width: 100%; }
+    .theme-seg button { padding: 5px 10px; }
+    .guide-row { font-size: 12.5px; gap: 6px 12px; }
+  }
 </style>
 <script type="application/ld+json">
 {
@@ -1121,20 +1261,21 @@
 <header>
   <div class="nav-bar">
     <a class="brand" href="/">
-      <!-- Geometric Silicon Bistro Lantern Crest -->
+      <!-- Rosette crest -->
       <svg class="brand-emblem" viewBox="0 0 44 44" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
-        <polygon points="22,2 40,12 40,32 22,42 4,32 4,12" stroke="#E5B358" stroke-width="1.3" opacity="0.85"/>
-        <circle cx="22" cy="22" r="11.5" stroke="currentColor" stroke-width="1" stroke-dasharray="2 2" opacity="0.5"/>
-        <line x1="22" y1="7" x2="22" y2="11.5" stroke="currentColor" stroke-width="1.4"/>
-        <rect x="17.5" y="11.5" width="9" height="2.6" rx="1" fill="#E5B358"/>
-        <rect x="15" y="14.1" width="14" height="15.8" rx="7" fill="#E06C48" fill-opacity="0.24" stroke="#E5B358" stroke-width="1.4"/>
-        <ellipse cx="22" cy="22" rx="3.4" ry="5.4" fill="#E5B358"/>
-        <rect x="17.5" y="29.9" width="9" height="2.6" rx="1" fill="#E5B358"/>
-        <line x1="22" y1="32.5" x2="22" y2="37.5" stroke="#E06C48" stroke-width="1.8" stroke-linecap="round"/>
+        <rect x="9.5" y="9.5" width="25" height="25" stroke="#E5B358" stroke-width="1.4"/>
+        <rect x="9.5" y="9.5" width="25" height="25" stroke="#E5B358" stroke-width="1.4" transform="rotate(45 22 22)"/>
+        <circle cx="22" cy="22" r="9.2" stroke="#E5B358" stroke-width="1" opacity="0.75"/>
+        <circle cx="22" cy="22" r="5.6" fill="#E06C48"/>
+        <circle cx="22" cy="22" r="2.2" fill="#E5B358"/>
+        <circle cx="22" cy="2.6" r="1.3" fill="#E5B358"/>
+        <circle cx="22" cy="41.4" r="1.3" fill="#E5B358"/>
+        <circle cx="2.6" cy="22" r="1.3" fill="#E5B358"/>
+        <circle cx="41.4" cy="22" r="1.3" fill="#E5B358"/>
       </svg>
       <div class="brand-text">
         <span class="brand-en">AI SUMMONER</span>
-        <span class="brand-cn bi-inline"><span class="zh">午夜硅基小馆</span><span class="en">MIDNIGHT BISTRO</span></span>
+        <span class="brand-cn"><span class="zh">午夜硅基小馆 · </span>MIDNIGHT BISTRO</span>
       </div>
     </a>
 
@@ -1145,18 +1286,21 @@
         <span class="n-en en">ATLAS</span>
         <span class="n-en zh-only">ATLAS</span>
       </a>
+      <span class="nav-dot" aria-hidden="true">·</span>
       <a class="nav-item" href="#library">
         <span class="n-idx">02</span>
         <span class="n-zh zh">深夜书房</span>
         <span class="n-en en">8 BOOKS</span>
         <span class="n-en zh-only">8 BOOKS</span>
       </a>
+      <span class="nav-dot" aria-hidden="true">·</span>
       <a class="nav-item" href="#workbench">
         <span class="n-idx">03</span>
         <span class="n-zh zh">写作听诊</span>
         <span class="n-en en">WORKBENCH</span>
         <span class="n-en zh-only">WORKBENCH</span>
       </a>
+      <span class="nav-dot" aria-hidden="true">·</span>
       <a class="nav-item" href="#sidequest">
         <span class="n-idx">04</span>
         <span class="n-zh zh">窗边别馆</span>
@@ -1167,13 +1311,18 @@
 
     <div class="nav-actions">
       <div class="lang-switch" role="group" aria-label="Language mode">
-        <button id="btn-zh" onclick="setLang('zh')">中文</button>
+        <button id="btn-zh" onclick="setLang('zh')">CN</button>
+        <span class="lang-sep" aria-hidden="true">|</span>
         <button id="btn-en" onclick="setLang('en')">EN</button>
+        <span class="lang-sep" aria-hidden="true">|</span>
         <button id="btn-bi" onclick="setLang('bi')">对照</button>
       </div>
-      <button class="theme-icon-btn" id="theme-btn" onclick="toggleTheme()" title="切换浓夜 / 日间画廊">☀️</button>
-      <a class="btn-nav-cta bi-inline" href="/atlas">
-        <span class="zh">打开地图</span><span class="en">Open Atlas</span> →
+      <button class="theme-icon-btn" id="theme-btn" onclick="toggleTheme()" title="切换浓夜 / 白昼 · Toggle night / day" aria-label="Toggle night / day theme">
+        <svg class="i-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z"/></svg>
+        <svg class="i-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.5v2.2M12 19.3v2.2M2.5 12h2.2M19.3 12h2.2M5.3 5.3l1.6 1.6M17.1 17.1l1.6 1.6M5.3 18.7l1.6-1.6M17.1 6.9l1.6-1.6"/></svg>
+      </button>
+      <a class="btn-nav-cta" href="/atlas">
+        <span class="zh">打开地图 / </span>OPEN ATLAS →
       </a>
     </div>
   </div>
@@ -1186,16 +1335,14 @@
       <!-- Left Editorial Column -->
       <div>
         <div class="ex-badge">
-          <span class="dot-glow"></span>
-          <span>PERMANENT EXHIBITION · № 01</span>
+          <span>PERMANENT EXHIBITION<span class="zh"> · 午夜小馆常设展</span> № 01</span>
         </div>
 
         <!-- Chinese / Bilingual Display Title -->
         <h1 class="hero-title-zh zh">
           <span class="c-ivory">午夜</span><span class="c-terra">硅基小馆</span>
         </h1>
-        <div class="hero-en-sublock bi-only">MIDNIGHT SILICON BISTRO</div>
-        <div class="hero-en-sublock zh-only">MIDNIGHT SILICON BISTRO</div>
+        <div class="hero-en-sublock zh">MIDNIGHT SILICON BISTRO</div>
 
         <!-- Pure English Display Title -->
         <h1 class="hero-title-en en-only">
@@ -1207,48 +1354,78 @@
         <div class="hero-sub-en">LEARN AI SLOWLY · READ DEEP BOOKS · KEEP YOUR VOICE</div>
 
         <p class="hero-desc zh">
-          不催你赶风口，也不卖焦虑药。窗外是浓夜河水，屋内亮着两盏红灯——这里陈列着一张给成年人的<strong>免费 6 个月 AI 工程地图</strong>、八本每晚十分钟的<strong>经典中英伴读</strong>，以及帮你留住活人语气的<strong>本地文字听诊台</strong>。推门坐下，慢慢逛。
+          不催你赶风口，也不卖焦虑药。这里陈列着一张给成年人的免费 6 个月 AI 工程地图、八本每晚十分钟的经典中英伴读，以及帮你留住活人语气的本地文字听诊台。推门坐下，慢慢逛。
         </p>
         <p class="hero-desc en">
           No hype, no sterile AI slop. Curated by <strong>Apprentice Conjurer</strong>: a free 6-month AI engineering atlas for adults, eight ten-minute-a-night bilingual book companions, and a zero-API browser scanner that keeps AI from smoothing out your voice.
         </p>
 
+        <ul class="hero-list">
+          <li><span class="zh">24 周 AI 工程学习地图册</span><span class="li-sep zh"> // </span><span class="li-en">24-Week Interactive Atlas</span></li>
+          <li><span class="zh">深夜伴读：八本硬核思想名著</span><span class="li-sep zh"> // </span><span class="li-en">8 Bilingual Book Companions</span></li>
+          <li><span class="zh">后厨写作：本地反 AI 味文字听诊台</span><span class="li-sep zh"> // </span><span class="li-en">Local Prose Scanner</span></li>
+        </ul>
 
         <!-- Dual Action Buttons -->
         <div class="hero-btns">
-          <a class="btn-gallery btn-terra bi-inline" href="/atlas">
-            <span class="zh">打开地图</span><span class="en">OPEN AI ATLAS</span> →
+          <a class="btn-gallery btn-terra" href="/atlas">
+            <span class="zh">打开地图 / </span>OPEN ATLAS →
           </a>
-          <a class="btn-gallery btn-outline bi-inline" href="/redteam/">
-            <span class="zh">文字听诊台</span><span class="en">PROSE SCANNER</span>
+          <a class="btn-gallery btn-outline" href="/redteam/">
+            <span class="zh">文字听诊台 / </span>PROSE SCANNER
           </a>
         </div>
+
+        <a class="lantern-tip" href="https://buy.stripe.com/bJeeVe8SE9md7Y21U7dfG03" target="_blank" rel="noopener">
+          <i aria-hidden="true"></i><span><span class="zh">为小馆续灯油 ($6.66) / </span>Support the Lantern<span class="en-only"> ($6.66)</span></span>
+        </a>
+
+        <a class="scroll-hint" href="#atlas">↓ <span class="zh">向下逛逛四个展厅 / </span>Scroll to Explore Galleries</a>
       </div>
 
-      <!-- Right Archival Paper Mat Framed Midnight Bistro Artwork -->
+      <!-- Right: framed artwork card -->
       <div class="art-showcase">
-        <figure class="art-mat">
-          <div class="art-stage" onclick="openLightbox()">
-            <img src="./hero-art.jpg" alt="午夜硅基小馆：浓夜藏青星空弯月下，河畔灯火通明的小馆，人们小酌、对谈与夜读">
-            <button class="zoom-btn" onclick="event.stopPropagation(); openLightbox()" title="放大赏画 / View Fullscreen" aria-label="View artwork fullscreen">
+        <div class="art-card">
+          <div class="art-tools">
+            <div class="theme-seg" role="group" aria-label="Theme">
+              <button id="seg-day" onclick="setTheme('day')">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.5v2.2M12 19.3v2.2M2.5 12h2.2M19.3 12h2.2M5.3 5.3l1.6 1.6M17.1 17.1l1.6 1.6M5.3 18.7l1.6-1.6M17.1 6.9l1.6-1.6"/></svg>
+                <span class="zh">白昼</span><span class="en-only">Day</span>
+              </button>
+              <button id="seg-night" onclick="setTheme('night')">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z"/></svg>
+                <span class="zh">浓夜</span><span class="en-only">Night</span>
+              </button>
+            </div>
+            <button class="zoom-chip" onclick="openLightbox()" title="放大赏画 / View Fullscreen" aria-label="View artwork fullscreen">
               <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                 <circle cx="11" cy="11" r="7"/><line x1="21" y1="21" x2="16.65" y2="16.65"/>
                 <line x1="11" y1="8" x2="11" y2="14"/><line x1="8" y1="11" x2="14" y2="11"/>
               </svg>
             </button>
           </div>
-        </figure>
-        <div class="art-meta-bar">
-          <span class="bi-inline">
-            <span class="zh">《午夜硅基小馆》· 常设夜间主视觉 (2026)</span>
-            <span class="en">MIDNIGHT SILICON BISTRO · PERMANENT EDITION 2026</span>
-          </span>
-          <span class="palette-swatches" aria-hidden="true">
-            <i style="background:#1B2D45"></i>
-            <i style="background:#E06C48"></i>
-            <i style="background:#74B39F"></i>
-            <i style="background:#E5B358"></i>
-          </span>
+
+          <figure class="art-mat">
+            <div class="art-stage" onclick="openLightbox()">
+              <img src="./hero-art.jpg" alt="午夜硅基小馆：浓夜藏青星空弯月下，河畔灯火通明的小馆，人们小酌、对谈与夜读">
+            </div>
+          </figure>
+
+          <div class="art-caption">
+            <span>
+              <span class="zh">《午夜入席》· 午夜硅基小馆常设展主视觉</span><span class="en-only">“Midnight Seating” · Midnight Silicon Bistro plate</span>
+              <em>(Ink &amp; Mineral Wash, 2026)</em>
+            </span>
+            <span class="cap-right">
+              <span class="palette-swatches" aria-hidden="true">
+                <i style="background:#1B2D45"></i>
+                <i style="background:#E06C48"></i>
+                <i style="background:#74B39F"></i>
+                <i style="background:#E5B358"></i>
+              </span>
+              MIDNIGHT BISTRO № 01
+            </span>
+          </div>
         </div>
       </div>
     </div>
@@ -1257,18 +1434,17 @@
   <!-- HERO BOTTOM EXHIBITION GUIDE BAR -->
   <div class="guide-bar">
     <div class="guide-inner">
-      <div class="guide-toc">
-        <a href="#atlas" class="bi-inline"><b>01</b><span class="zh">学习地图</span><span class="en">ATLAS</span></a>
+      <nav class="guide-row" aria-label="Galleries">
+        <a href="#atlas"><b>01</b><span class="zh">学习地图</span><span class="g-en">ATLAS</span></a>
         <span class="guide-sep">·</span>
-        <a href="#library" class="bi-inline"><b>02</b><span class="zh">深夜书房</span><span class="en">8 BOOKS</span></a>
+        <a href="#library"><b>02</b><span class="zh">深夜书房</span><span class="g-en">8 BOOKS</span></a>
         <span class="guide-sep">·</span>
-        <a href="#workbench" class="bi-inline"><b>03</b><span class="zh">写作听诊</span><span class="en">WORKBENCH</span></a>
+        <a href="#workbench"><b>03</b><span class="zh">写作听诊</span><span class="g-en">WORKBENCH</span></a>
         <span class="guide-sep">·</span>
-        <a href="#sidequest" class="bi-inline"><b>04</b><span class="zh">窗边别馆</span><span class="en">ROASTPREP</span></a>
-      </div>
-      <div class="guide-pills">
-        <a class="guide-pill bi-inline" href="/redteam/">🩺 <span class="zh">纯本地 AI 味听诊台</span><span class="en">Local Prose Scanner</span></a>
-      </div>
+        <a href="#sidequest"><b>04</b><span class="zh">窗边别馆</span><span class="g-en">ROASTPREP</span></a>
+        <span class="guide-sep">·</span>
+        <a href="/redteam/">🩺 <span class="zh">纯本地 AI 听诊器</span><span class="en-only">Local Prose Scanner</span></a>
+      </nav>
     </div>
   </div>
 </section>
@@ -1647,7 +1823,8 @@
   function setTheme(theme) {
     if (!['night', 'day'].includes(theme)) theme = 'night';
     document.documentElement.setAttribute('data-theme', theme);
-    document.getElementById('theme-btn').textContent = theme === 'night' ? '☀️' : '🌙';
+    const sd = document.getElementById('seg-day'), sn = document.getElementById('seg-night');
+    if (sd && sn) { sd.classList.toggle('on', theme === 'day'); sn.classList.toggle('on', theme === 'night'); }
     try { localStorage.setItem('aisummoner_theme', theme); } catch(e) {}
   }
 
