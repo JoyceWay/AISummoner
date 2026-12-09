@@ -1242,6 +1242,19 @@
     .theme-seg button { padding: 5px 10px; }
     .guide-row { font-size: 12.5px; gap: 6px 12px; }
   }
+
+  /* 2.5D artwork layer (canvas over the static image) */
+  .art-canvas {
+    position: absolute; inset: 0; width: 100%; height: 100%; display: block;
+    opacity: 0; transition: opacity 1.2s ease; pointer-events: none;
+  }
+  .art-canvas.live { opacity: 1; }
+  .lb-stage {
+    position: relative; width: 100%; max-width: calc(78vh * 1680 / 912); margin: 0 auto;
+    aspect-ratio: 1680 / 912; border-radius: 6px; overflow: hidden; background: #0C131D;
+  }
+  .lb-stage img { width: 100%; height: 100%; max-height: none; object-fit: cover; border-radius: 0; }
+  .lb-hint { font-family: var(--mono); font-size: 11.5px; color: #6B727C; }
 </style>
 <script type="application/ld+json">
 {
@@ -1408,6 +1421,7 @@
           <figure class="art-mat">
             <div class="art-stage" onclick="openLightbox()">
               <img src="./hero-art.jpg" alt="午夜硅基小馆：浓夜藏青星空弯月下，河畔灯火通明的小馆，人们小酌、对谈与夜读">
+              <canvas class="art-canvas" id="art-canvas" aria-hidden="true"></canvas>
             </div>
           </figure>
 
@@ -1801,10 +1815,13 @@
 <div class="lightbox" id="lightbox" onclick="closeLightbox(event)">
   <div class="lb-inner" onclick="event.stopPropagation()">
     <button class="lb-close" onclick="closeLightbox()" aria-label="Close">×</button>
-    <img src="./hero-art.jpg" alt="午夜硅基小馆 — Fullscreen Artwork">
+    <div class="lb-stage">
+      <img src="./hero-art.jpg" alt="午夜硅基小馆 — Fullscreen Artwork">
+      <canvas class="art-canvas" id="lb-canvas" aria-hidden="true"></canvas>
+    </div>
     <div class="lb-cap">
-      <span><strong>《午夜硅基小馆》· Midnight Silicon Bistro</strong> — Deep Navy, Lantern Amber & Ink Wash (2026)</span>
-      <span style="font-family:var(--mono); font-size:11.5px;">AISUMMONER.COM PERMANENT PLATE</span>
+      <span><strong>《午夜入席》· 午夜硅基小馆常设展主视觉</strong> — Ink &amp; Mineral Wash (2026)</span>
+      <span class="lb-hint">移动鼠标，看看小馆的夜 · MOVE THE CURSOR</span>
     </div>
   </div>
 </div>
@@ -1832,13 +1849,184 @@
     setTheme(document.documentElement.getAttribute('data-theme') === 'night' ? 'day' : 'night');
   }
 
+
+  /* =========================================================
+     MIDNIGHT BISTRO 2.5D — canvas layer over the static artwork
+     Static <img> paints first; the canvas fades in once its first
+     frame is drawn. Frame copy pauses when off-screen or while the
+     lightbox is open; reduced-motion visitors keep the static image.
+     Coordinates are fractions of hero-art.jpg (1680x912).
+     ========================================================= */
+  function makeBistro(canvas, img, opts) {
+    const S = Object.assign({
+      water: 2, glow: 2, steam: 2, depth: 2, drift: 1, fg: true, zoom: 1.07,
+      stars: 64, glints: 38, steamN: 48, flies: 12, fps: 60, dprMax: 2, waterline: 0.95
+    }, opts || {});
+    const ctx = canvas.getContext('2d');
+    const R = Math.random;
+    const LANTERNS = [{x:0.515,y:0.593,r:0.052,p:0.2},{x:0.775,y:0.595,r:0.052,p:1.9}];
+    const GLOWS = [
+      {x:0.280,y:0.495,r:0.068,b:0.20,a:0.06,per:5.4,p:0},{x:0.371,y:0.495,r:0.068,b:0.20,a:0.06,per:5.8,p:1.3},
+      {x:0.325,y:0.675,r:0.088,b:0.22,a:0.07,per:4.9,p:2.5},{x:0.585,y:0.645,r:0.115,b:0.24,a:0.07,per:6.2,p:0.8},
+      {x:0.742,y:0.602,r:0.065,b:0.20,a:0.06,per:5.1,p:3.1}
+    ];
+    const MOON = {x:0.903,y:0.086,r:0.065};
+    const SSRC = [{x:0.328,y:0.705,w:0.85},{x:0.367,y:0.705,w:0.85},{x:0.593,y:0.725,w:1.35},{x:0.736,y:0.722,w:0.95}];
+    const stars = Array.from({length:S.stars},()=>({x:R(),y:0.02+R()*0.26,r:0.7+R()*1.4,s:0.5+R()*1.3,p:R()*6.28}));
+    const mists = Array.from({length:6},(_,i)=>({x:i/6,y:0.05+(i%3)*0.11,rx:0.18+(i%3)*0.06,ry:0.045+(i%2)*0.025,s:0.0025+(i%3)*0.0014,a:0.09+(i%2)*0.04}));
+    const glints = Array.from({length:S.glints},(_,i)=>({x:i%3===0?0.26+R()*0.15:0.48+R()*0.30,yn:R(),w:0.012+R()*0.032,s:0.8+R()*1.4,p:R()*6.28}));
+    const steam = Array.from({length:S.steamN},(_,i)=>({src:SSRC[i%4],age:R(),sp:0.11+R()*0.07,dx:(R()-0.5)*0.014,sz:0.004+R()*0.007,p:R()*6.28}));
+    const flies = Array.from({length:S.flies},()=>({bx:0.05+R()*0.9,by:0.76+R()*0.13,ax:0.01+R()*0.018,ay:0.008+R()*0.014,s:0.35+R()*0.45,p:R()*6.28,r:1.3+R()*1.4}));
+    const ss = (e0,e1,x)=>{ const t=Math.max(0,Math.min(1,(x-e0)/(e1-e0))); return t*t*(3-2*t); };
+    const ptr = { tx:0, ty:0, cx:0, cy:0, last:-1e9 };
+    let vw = 1, vh = 1, dpr = 1, raf = 0, running = false, last = 0, lastDraw = 0, onFirst = null;
+
+    function resize() {
+      const r = canvas.getBoundingClientRect();
+      dpr = Math.min(window.devicePixelRatio || 1, S.dprMax);
+      vw = Math.max(1, r.width); vh = Math.max(1, r.height);
+      canvas.width = Math.round(vw * dpr); canvas.height = Math.round(vh * dpr);
+    }
+    function onMove(e) {
+      const r = canvas.getBoundingClientRect();
+      if (!r.width) return;
+      ptr.tx = Math.max(-1, Math.min(1, ((e.clientX - r.left) / r.width - 0.5) * 2));
+      ptr.ty = Math.max(-1, Math.min(1, ((e.clientY - r.top) / r.height - 0.5) * 2));
+      ptr.last = performance.now();
+    }
+    function draw(t, dt, now) {
+      if (now - ptr.last > 2500) { ptr.tx = Math.sin(t*0.28)*0.42*S.drift; ptr.ty = Math.cos(t*0.21)*0.28*S.drift; }
+      ptr.cx += (ptr.tx - ptr.cx) * 0.055; ptr.cy += (ptr.ty - ptr.cy) * 0.055;
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      ctx.globalCompositeOperation = 'source-over';
+      ctx.fillStyle = '#0B0A09'; ctx.fillRect(0, 0, vw, vh);
+      const sw = img.naturalWidth || 1680, sh = img.naturalHeight || 912, ir = sw/sh, vr = vw/vh;
+      let bw, bh; if (vr > ir) { bw = vw*S.zoom; bh = bw/ir; } else { bh = vh*S.zoom; bw = bh*ir; }
+      const msx = vw*0.016*S.depth, msy = vh*0.012*S.depth;
+      const mdx = ptr.cx*msx, mdy = ptr.cy*msy, bx = (vw-bw)/2+mdx, by = (vh-bh)/2+mdy;
+      ctx.drawImage(img, bx, by, bw, bh);
+
+      const fdx = ptr.cx*msx*0.35, fdy = ptr.cy*msy*0.35;
+      ctx.save(); ctx.beginPath(); ctx.rect(bx, by, bw, bh*0.42); ctx.clip();
+      mists.forEach(m => { const mx=bx+(((m.x+t*m.s)%1.36)-0.18)*bw+(fdx-mdx), my=by+m.y*bh+(fdy-mdy), rx=m.rx*bw, ry=m.ry*bh, g=ctx.createRadialGradient(mx,my,rx*0.1,mx,my,rx); g.addColorStop(0,'rgba(26,38,66,'+m.a.toFixed(3)+')'); g.addColorStop(1,'rgba(26,38,66,0)'); ctx.fillStyle=g; ctx.beginPath(); ctx.ellipse(mx,my,rx,ry,0,0,6.28); ctx.fill(); });
+      const sk = Math.max(0.6, Math.min(1, vw/1100));
+      stars.forEach(s => { const a=(0.2+0.8*(0.5+0.5*Math.sin(t*s.s+s.p)))*0.78; ctx.fillStyle='rgba(248,240,220,'+a.toFixed(3)+')'; ctx.beginPath(); ctx.arc(bx+s.x*bw+(fdx-mdx), by+s.y*bh+(fdy-mdy), s.r*sk, 0, 6.28); ctx.fill(); });
+      ctx.restore();
+
+      const wr = S.waterline, wy = by+bh*wr, wh = bh*(1-wr);
+      if (S.water > 0 && wh > 4) {
+        ctx.save(); ctx.beginPath(); ctx.rect(bx, wy, bw, wh); ctx.clip();
+        const fh = bh*0.02, amp = (bw/1600)*6*S.water;
+        for (let dy = 0; dy < wh; dy += 2) {
+          const f = ss(0,fh,dy), wv = Math.sin(dy*0.14+t*2.15)*0.7 + Math.sin(dy*0.27-t*1.45)*0.3;
+          const sx = wv*amp*f*(0.28+(dy/wh)*0.92);
+          ctx.drawImage(img, 0, (wr+dy/bh)*sh, sw, Math.max(1,(2/bh)*sh), bx+sx, wy+dy, bw, 2.6);
+        }
+        ctx.globalCompositeOperation = 'screen';
+        glints.forEach(gl => { const gy=wy+fh*0.6+gl.yn*(wh-fh*0.8), shm=0.5+0.5*Math.sin(t*gl.s+gl.p), gx=bx+gl.x*bw+Math.sin(t*1.1+gl.p)*(bw*0.006), gw=gl.w*bw*(0.7+shm*0.5), a=(0.06+shm*0.14)*Math.min(1.4,S.water)*S.glow; ctx.fillStyle='rgba(255,206,118,'+a.toFixed(3)+')'; ctx.fillRect(gx-gw/2, gy, gw, 1.8); });
+        ctx.restore();
+      }
+
+      if (S.glow > 0) {
+        ctx.save(); ctx.globalCompositeOperation = 'screen';
+        const mp=0.84+0.16*Math.sin(t*0.85), mx=bx+MOON.x*bw, my=by+MOON.y*bh, mr=MOON.r*bw*mp, mg=ctx.createRadialGradient(mx,my,mr*0.08,mx,my,mr);
+        mg.addColorStop(0,'rgba(255,246,218,'+(0.22*S.glow*mp).toFixed(3)+')'); mg.addColorStop(1,'rgba(255,246,218,0)'); ctx.fillStyle=mg; ctx.beginPath(); ctx.arc(mx,my,mr,0,6.28); ctx.fill();
+        GLOWS.forEach(w => { const wv=0.65*Math.sin(t*6.28/w.per+w.p)+0.35*Math.sin(t*6.28/(w.per*1.7)-w.p), a=Math.max(0,(w.b+wv*w.a)*S.glow), gx=bx+w.x*bw, gy=by+w.y*bh, r=w.r*bw, g=ctx.createRadialGradient(gx,gy,r*0.06,gx,gy,r); g.addColorStop(0,'rgba(255,184,77,'+a.toFixed(3)+')'); g.addColorStop(0.55,'rgba(255,162,64,'+(a*0.42).toFixed(3)+')'); g.addColorStop(1,'rgba(255,162,64,0)'); ctx.fillStyle=g; ctx.beginPath(); ctx.arc(gx,gy,r,0,6.28); ctx.fill(); });
+        LANTERNS.forEach(l => { const sx=Math.sin(t*1.25+l.p)*(bw*0.0022), p=0.86+0.14*Math.sin(t*1.7+l.p), lx=bx+l.x*bw+sx, ly=by+l.y*bh, r=l.r*bw, a=0.32*p*S.glow, g=ctx.createRadialGradient(lx,ly,r*0.06,lx,ly,r); g.addColorStop(0,'rgba(255,77,36,'+a.toFixed(3)+')'); g.addColorStop(0.45,'rgba(255,158,61,'+(a*0.55).toFixed(3)+')'); g.addColorStop(1,'rgba(255,158,61,0)'); ctx.fillStyle=g; ctx.beginPath(); ctx.arc(lx,ly,r,0,6.28); ctx.fill(); });
+        ctx.restore();
+      }
+
+      if (S.steam > 0) {
+        steam.forEach(p => { p.age += dt*p.sp; if (p.age >= 1) p.age -= 1; const px=bx+p.src.x*bw+p.dx*bw*p.age+Math.sin(p.age*5.2+p.p+t*1.1)*(bw*0.0045), py=by+p.src.y*bh-p.age*(bh*0.062)*p.src.w, r=p.sz*bw*(0.45+p.age*1.35)*p.src.w, a=Math.sin(p.age*3.14)*0.12*S.steam*p.src.w, g=ctx.createRadialGradient(px,py,0.5,px,py,r); g.addColorStop(0,'rgba(246,238,224,'+a.toFixed(3)+')'); g.addColorStop(1,'rgba(246,238,224,0)'); ctx.fillStyle=g; ctx.beginPath(); ctx.arc(px,py,r,0,6.28); ctx.fill(); });
+      }
+
+      ctx.save(); ctx.globalCompositeOperation = 'screen';
+      const fk = Math.max(0.55, Math.min(1, vw/1100));
+      flies.forEach(f => { const fx=bx+(f.bx+Math.sin(t*f.s+f.p)*f.ax)*bw, fy=by+(f.by+Math.cos(t*f.s*0.8+f.p)*f.ay)*bh, a=(0.2+0.8*(0.5+0.5*Math.sin(t*2+f.p*2)))*0.62*Math.max(0.3,S.glow), fr=f.r*5.2*fk, g=ctx.createRadialGradient(fx,fy,0.4,fx,fy,fr); g.addColorStop(0,'rgba(255,224,138,'+a.toFixed(3)+')'); g.addColorStop(1,'rgba(255,224,138,0)'); ctx.fillStyle=g; ctx.beginPath(); ctx.arc(fx,fy,fr,0,6.28); ctx.fill(); });
+      ctx.restore();
+
+      if (S.fg) {
+        ctx.save(); ctx.translate(-ptr.cx*msx*1.8, -ptr.cy*msy*1.8);
+        if ('filter' in ctx) ctx.filter = 'blur(1.5px)';
+        ctx.strokeStyle = 'rgba(8,10,14,0.56)';
+        [{x:vw*0.02,len:vh*0.28,p:0},{x:vw*0.055,len:vh*0.34,p:0.8},{x:vw*0.095,len:vh*0.22,p:1.6}].forEach(w => { const sw2=Math.sin(t*0.9+w.p)*16; ctx.lineWidth=2.2; ctx.beginPath(); ctx.moveTo(w.x,-20); ctx.quadraticCurveTo(w.x+sw2*0.4,w.len*0.5,w.x+sw2,w.len); ctx.stroke(); });
+        [{sx:-10,dir:1},{sx:vw+10,dir:-1}].forEach(({sx,dir}) => { ctx.strokeStyle='rgba(7,9,13,0.68)'; for (let i=0;i<7;i++) { const rx=sx+dir*i*20, rh=vh*(0.11+(i%3)*0.04), sw2=Math.sin(t*1.1+i*0.7)*11; ctx.lineWidth=3-(i%3)*0.5; ctx.beginPath(); ctx.moveTo(rx,vh+20); ctx.quadraticCurveTo(rx+dir*10+sw2*0.5,vh-rh*0.55,rx+dir*22+sw2,vh-rh); ctx.stroke(); } });
+        if ('filter' in ctx) ctx.filter = 'none';
+        ctx.restore();
+      }
+    }
+    function frame(now) {
+      if (!running) return;
+      raf = requestAnimationFrame(frame);
+      if (now - lastDraw < 1000 / S.fps - 2) return;
+      const dt = Math.min(0.05, (now - last) / 1000 || 0.016);
+      last = now; lastDraw = now;
+      draw(now / 1000, dt, now);
+      if (onFirst) { const f = onFirst; onFirst = null; f(); }
+    }
+    return {
+      start(cb) {
+        if (running) return;
+        resize(); running = true; onFirst = cb || null; last = performance.now(); lastDraw = 0;
+        raf = requestAnimationFrame(frame);
+        window.addEventListener('pointermove', onMove, { passive: true });
+        window.addEventListener('resize', resize);
+      },
+      stop() {
+        running = false; cancelAnimationFrame(raf);
+        window.removeEventListener('pointermove', onMove);
+        window.removeEventListener('resize', resize);
+      },
+      get running() { return running; }
+    };
+  }
+
+  const Bistro = (function () {
+    const reduce = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const small = window.matchMedia && matchMedia('(max-width: 640px), (pointer: coarse)').matches;
+    const stage = document.querySelector('.art-stage');
+    const fc = document.getElementById('art-canvas');
+    const lc = document.getElementById('lb-canvas');
+    const api = { frame: null, lb: null, visible: false, lbOpen: false };
+    if (reduce || !stage || !fc || !fc.getContext) return api;
+    const img = new Image();
+    img.decoding = 'async';
+    img.onload = function () {
+      api.frame = makeBistro(fc, img, small
+        ? { depth: 0.6, drift: 0.5, zoom: 1.04, fg: false, glow: 1.6, steam: 1.4, water: 1.5, stars: 28, glints: 16, steamN: 20, flies: 6, fps: 30, dprMax: 1.5 }
+        : { depth: 0.8, drift: 0.6, zoom: 1.04, fg: false, glow: 1.7, steam: 1.6, water: 1.6, stars: 44, glints: 26, steamN: 32, flies: 8, fps: 30, dprMax: 2 });
+      if (lc) api.lb = makeBistro(lc, img, small
+        ? { depth: 1.2, zoom: 1.06, fg: true, stars: 40, glints: 24, steamN: 28, flies: 8, fps: 40, dprMax: 1.5 }
+        : { depth: 2, zoom: 1.07, fg: true, fps: 60, dprMax: 2 });
+      sync();
+    };
+    img.src = (stage.querySelector('img') || {}).currentSrc || './hero-art.jpg';
+    function sync() {
+      if (!api.frame) return;
+      const want = api.visible && !api.lbOpen && !document.hidden;
+      if (want && !api.frame.running) api.frame.start(() => fc.classList.add('live'));
+      if (!want && api.frame.running) api.frame.stop();
+    }
+    if ('IntersectionObserver' in window) {
+      new IntersectionObserver(es => { api.visible = es[0].isIntersecting; sync(); }, { threshold: 0.08 }).observe(stage);
+    } else { api.visible = true; }
+    document.addEventListener('visibilitychange', () => { sync(); if (api.lb) { document.hidden ? api.lb.stop() : (api.lbOpen && api.lb.start()); } });
+    api.openLb = function () { api.lbOpen = true; sync(); if (api.lb) requestAnimationFrame(() => api.lb.start(() => lc.classList.add('live'))); };
+    api.closeLb = function () { api.lbOpen = false; if (api.lb) { api.lb.stop(); lc.classList.remove('live'); } sync(); };
+    return api;
+  })();
+
   function openLightbox() {
     document.getElementById('lightbox').classList.add('open');
     document.body.style.overflow = 'hidden';
+    if (Bistro.openLb) Bistro.openLb();
   }
   function closeLightbox() {
-    document.getElementById('lightbox').classList.remove('open');
+    const lb = document.getElementById('lightbox');
+    if (!lb.classList.contains('open')) return;
+    lb.classList.remove('open');
     document.body.style.overflow = '';
+    if (Bistro.closeLb) Bistro.closeLb();
   }
   document.addEventListener('keydown', e => { if (e.key === 'Escape') closeLightbox(); });
 
