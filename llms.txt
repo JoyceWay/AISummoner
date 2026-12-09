@@ -1,6 +1,6 @@
 # AI Summoner — llms.txt
 
-> AI Summoner (aisummoner.com) — Midnight Silicon Bistro, the personal site of Apprentice Conjurer (@ConjurerLab).
+> AI Summoner (aisummoner.com) — Midnight Silicon Bistro, the personal site of Apprentice Conjurer (X: @HustleAesthete).
 > Free: the AI Learning Atlas (6-month AI engineering map for adults), 8 bilingual Ten-Minute Night reading guides, a local stock-phrase scanner and a free writing kit. RoastPrep Season 1 is free. Everything on this site is currently free.
 > Site: https://aisummoner.com/
 
@@ -32,5 +32,5 @@
 ## For agents
 
 - Content signals (see /robots.txt): search=yes, ai-input=yes, ai-train=no.
-- X: https://x.com/ConjurerLab
+- X: https://x.com/HustleAesthete
 - Sitemap: https://aisummoner.com/sitemap.xml
