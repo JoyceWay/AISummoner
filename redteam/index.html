@@ -1,0 +1,473 @@
+<!doctype html>
+<html lang="zh-CN" data-lang="zh" data-theme="night">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>文字听诊台 · Prose Pulse Scanner | 午夜硅基小馆</title>
+<meta name="description" content="免费纯本地反 AI 味文字听诊台（零 API、零上传），轻轻标出中英文 AI 套话与平铺句，附五步写后审稿手记。">
+<link rel="canonical" href="https://aisummoner.com/redteam/">
+<link rel="icon" type="image/svg+xml" href="/favicon.svg">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://aisummoner.com/redteam/">
+<meta property="og:title" content="Anti-Slop Prose Pulse Scanner — Midnight Silicon Bistro">
+<meta property="og:description" content="A calm 100%-local browser tool to flag EN/CN AI clichés & flat transitions without losing your voice.">
+<meta property="og:image" content="https://aisummoner.com/og-cover.png">
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,600;0,700;1,500&family=JetBrains+Mono:wght@400;500&family=Noto+Sans+SC:wght@400;500;600&family=Noto+Serif+SC:wght@500;600;700&display=swap" rel="stylesheet">
+
+<style>
+  :root {
+    --bg: #0F1723; --bg-elev: #152030; --card: #182538; --stone: #1F2E44;
+    --indigo: #EDE7DB; --terra: #E06C48; --terra-hover: #EE7E5A; --terra-soft: rgba(224,108,72,0.17);
+    --sage: #74B39F; --sage-soft: rgba(116,179,159,0.16);
+    --ochre: #E5B358; --ochre-soft: rgba(229,179,88,0.16);
+    --ink: #EDE7DB; --ink-soft: #C6CFDA; --muted: #8E9CAD; --faint: #677688;
+    --line: rgba(237,231,219,0.10); --line-strong: rgba(237,231,219,0.24);
+    --shadow: 0 16px 38px rgba(0,0,0,0.32);
+    --serif-en: "Cormorant Garamond", Georgia, serif;
+    --serif-cn: "Noto Serif SC", Georgia, serif;
+    --sans: "Noto Sans SC", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    --mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+  }
+  [data-theme="day"] {
+    --bg: #F4F1EA; --bg-elev: #FAF8F3; --card: #FFFFFF; --stone: #EAE4D7;
+    --indigo: #1B2D45; --terra: #B84E2F; --terra-hover: #9E3F23; --terra-soft: rgba(184,78,47,0.11);
+    --sage: #46685B; --sage-soft: rgba(70,104,91,0.12);
+    --ochre: #B57D26; --ochre-soft: rgba(181,125,38,0.14);
+    --ink: #1B2D45; --ink-soft: #3D4754; --muted: #68707A; --faint: #8C929B;
+    --line: rgba(27,45,69,0.11); --line-strong: rgba(27,45,69,0.26);
+    --shadow: 0 12px 32px rgba(27,45,69,0.06);
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html { scroll-behavior: smooth; }
+  body {
+    background: var(--bg); color: var(--ink); font-family: var(--sans);
+    font-size: 16px; line-height: 1.88; -webkit-font-smoothing: antialiased;
+    transition: background-color 0.35s ease, color 0.35s ease;
+  }
+  a { color: inherit; text-decoration: none; }
+
+  /* 3-Mode Language Engine */
+  [data-lang="zh"] .en { display: none !important; }
+  [data-lang="en"] .zh { display: none !important; }
+  [data-lang="bi"] .bi-inline .en {
+    margin-left: 0.45em; padding-left: 0.45em; border-left: 1px solid currentColor;
+    opacity: 0.78; font-size: 0.86em; font-weight: 400;
+  }
+  [data-lang="bi"] .bi-stack .en {
+    display: block; margin-top: 4px; font-size: 0.86em; color: var(--muted); font-weight: 400;
+  }
+  [data-lang="bi"] .prose .en {
+    margin-top: 34px; padding-top: 30px; border-top: 1px dashed var(--line-strong);
+  }
+
+  .wrap { max-width: 1020px; margin: 0 auto; padding: 0 28px; }
+
+  header {
+    position: sticky; top: 0; z-index: 60;
+    background: color-mix(in srgb, var(--bg) 90%, transparent);
+    backdrop-filter: blur(12px); border-bottom: 1px solid var(--line);
+  }
+  .nav-inner {
+    max-width: 1020px; margin: 0 auto; padding: 14px 28px;
+    display: flex; justify-content: space-between; align-items: center; gap: 14px; flex-wrap: wrap;
+  }
+  .back { font-size: 14px; color: var(--muted); transition: color 0.2s; }
+  .back:hover { color: var(--ochre); }
+  .controls { display: inline-flex; align-items: center; gap: 12px; }
+  .lang-switch {
+    display: inline-flex; align-items: center; background: var(--bg-elev);
+    border: 1px solid var(--line-strong); border-radius: 6px; padding: 2px;
+    font-family: var(--mono); font-size: 11px;
+  }
+  .lang-switch button {
+    background: transparent; border: none; color: var(--muted); font: inherit;
+    padding: 4px 8px; border-radius: 4px; cursor: pointer;
+  }
+  .lang-switch button.on { background: var(--ochre-soft); color: var(--ochre); font-weight: 600; }
+  [data-theme="day"] .lang-switch button.on { background: var(--indigo); color: #FFFFFF; }
+  .theme-btn {
+    width: 34px; height: 34px; border-radius: 50%; border: 1px solid var(--line-strong);
+    background: var(--bg-elev); color: var(--ochre); cursor: pointer; font-size: 14px;
+  }
+
+  .hero { padding: 54px 0 34px; }
+  .badge {
+    display: inline-block; background: var(--bg-elev); border: 1px solid var(--line-strong); color: var(--ochre);
+    font-family: var(--mono); font-size: 11px; letter-spacing: 0.08em; padding: 4px 12px; border-radius: 4px;
+    margin-bottom: 14px;
+  }
+  h1 { font-family: var(--serif-cn); font-weight: 700; font-size: clamp(32px, 4vw, 44px); color: var(--indigo); line-height: 1.25; margin-bottom: 12px; }
+  [data-lang="en"] h1 { font-family: var(--serif-en); font-size: clamp(42px, 5vw, 58px); line-height: 1.05; }
+  h1 .accent { color: var(--terra); }
+  .lead { color: var(--ink-soft); font-size: 15.5px; max-width: 700px; }
+  [data-lang="bi"] .lead.en { margin-top: 8px; color: var(--muted); font-size: 14.5px; }
+
+  .studio {
+    background: var(--card); border: 1px solid var(--line); border-radius: 14px;
+    padding: 30px; box-shadow: var(--shadow); margin-bottom: 56px;
+  }
+  .sample-row { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; margin-bottom: 14px; }
+  .chip {
+    font-size: 12.5px; padding: 5px 13px; border-radius: 6px;
+    border: 1px solid var(--line-strong); background: var(--bg-elev); color: var(--ink-soft); cursor: pointer; transition: all 0.18s;
+  }
+  .chip:hover { border-color: var(--ochre); color: var(--ochre); }
+
+  .studio-grid { display: grid; grid-template-columns: 1.15fr 1fr; gap: 24px; align-items: start; }
+  textarea#draft-input {
+    width: 100%; min-height: 240px; padding: 16px 18px; border-radius: 10px;
+    border: 1.5px solid var(--line-strong); background: var(--bg-elev); color: var(--ink);
+    font-family: var(--sans); font-size: 15px; line-height: 1.85; resize: vertical; outline: none;
+  }
+  textarea#draft-input:focus { border-color: var(--ochre); }
+
+  .btn-row { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 14px; }
+  .btn {
+    display: inline-flex; align-items: center; justify-content: center; gap: 8px; font-size: 14px; font-weight: 500;
+    padding: 11px 22px; border-radius: 7px; border: 1.5px solid transparent; cursor: pointer; transition: all 0.2s;
+  }
+  .btn-terra { background: var(--terra); color: #FFFFFF; }
+  .btn-terra:hover { background: var(--terra-hover); }
+  .btn-outline { background: transparent; color: var(--ink); border-color: var(--line-strong); }
+  .btn-outline:hover { border-color: var(--ochre); color: var(--ochre); }
+
+  .readout { background: var(--bg-elev); border: 1px solid var(--line); border-radius: 12px; padding: 20px 22px; }
+  .score-top {
+    display: flex; justify-content: space-between; align-items: baseline;
+    padding-bottom: 12px; border-bottom: 1px solid var(--line); margin-bottom: 14px;
+  }
+  .score-num { font-family: var(--serif-en); font-size: 50px; font-weight: 700; color: var(--indigo); line-height: 1; }
+  .score-num small { font-family: var(--mono); font-size: 12px; font-weight: 400; color: var(--muted); }
+  .v-tag { font-family: var(--mono); font-size: 11px; padding: 4px 10px; border-radius: 4px; }
+  .b-bad { background: var(--terra-soft); color: var(--terra); }
+  .b-warn { background: var(--ochre-soft); color: var(--ochre); }
+  .b-good { background: var(--sage-soft); color: var(--sage); }
+
+  .mini-stats { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 14px; }
+  .stat-cell { background: var(--card); border: 1px solid var(--line); border-radius: 8px; padding: 10px 14px; }
+  .stat-k { font-size: 11.5px; color: var(--muted); }
+  .stat-v { font-family: var(--mono); font-size: 18px; font-weight: 500; margin-top: 2px; }
+
+  .xray {
+    background: var(--card); border: 1px solid var(--line); border-radius: 8px; padding: 14px 16px;
+    max-height: 200px; overflow-y: auto; font-size: 14.5px; line-height: 1.85; white-space: pre-wrap; color: var(--ink-soft);
+  }
+  mark.m-slop { background: var(--terra-soft); color: var(--terra); padding: 1px 4px; border-radius: 3px; }
+  mark.m-flat { background: var(--ochre-soft); color: var(--ochre); padding: 1px 4px; border-radius: 3px; }
+  mark.m-good { background: var(--sage-soft); color: var(--sage); padding: 1px 4px; border-radius: 3px; }
+
+  .essay-wrap {
+    border-top: 1px solid var(--line); padding: 56px 0 72px;
+    display: grid; grid-template-columns: 1fr 280px; gap: 44px; align-items: start;
+  }
+  .prose h2 { font-family: var(--serif-cn); font-size: 25px; color: var(--indigo); margin-bottom: 16px; line-height: 1.35; }
+  .prose .en h2 { font-family: var(--serif-en); font-size: 34px; line-height: 1.12; }
+  .prose p { color: var(--ink-soft); margin-bottom: 18px; font-size: 15.5px; }
+  .step-card {
+    background: var(--card); border: 1px solid var(--line); border-left: 3px solid var(--terra);
+    border-radius: 10px; padding: 18px 22px; margin: 14px 0;
+  }
+  .step-k { font-family: var(--mono); font-size: 11.5px; color: var(--ochre); margin-bottom: 4px; }
+
+  .side-stick { position: sticky; top: 82px; }
+  .check-card {
+    background: var(--card); border: 1px solid var(--line); border-radius: 12px;
+    padding: 20px; box-shadow: var(--shadow); margin-bottom: 16px;
+  }
+  .check-h { display: flex; justify-content: space-between; font-size: 13.5px; font-weight: 600; margin-bottom: 12px; color: var(--indigo); }
+  .chk { display: flex; gap: 9px; align-items: flex-start; font-size: 13.5px; color: var(--ink-soft); padding: 6px 0; cursor: pointer; line-height: 1.6; }
+  .chk input { margin-top: 4px; accent-color: var(--sage); width: 15px; height: 15px; }
+  .chk-foot { margin-top: 10px; padding-top: 10px; border-top: 1px solid var(--line); font-size: 12.5px; color: var(--muted); }
+  .chk-foot.ok { color: var(--sage); font-weight: 600; }
+
+  .cta-panel {
+    margin-top: 32px; background: var(--bg-elev); border: 1px solid var(--line-strong);
+    border-radius: 12px; padding: 28px 30px;
+  }
+  .cta-panel h3 { font-family: var(--serif-cn); font-size: 21px; color: var(--indigo); margin-bottom: 8px; }
+  [data-lang="en"] .cta-panel h3 { font-family: var(--serif-en); font-size: 30px; }
+
+  footer {
+    border-top: 1px solid var(--line); padding: 28px 0 48px;
+    display: flex; justify-content: space-between; flex-wrap: wrap; gap: 12px;
+    font-family: var(--mono); font-size: 12px; color: var(--faint);
+  }
+  @media (max-width: 820px) {
+    .studio-grid, .essay-wrap { grid-template-columns: 1fr; }
+    .side-stick { position: static; }
+    .studio { padding: 22px 18px; }
+  }
+</style>
+</head>
+<body>
+<header>
+  <div class="nav-inner">
+    <a class="back bi-inline" href="/">← <span class="zh">回到午夜硅基小馆</span><span class="en">Back to Midnight Silicon Bistro</span></a>
+    <div class="controls">
+      <div class="lang-switch" role="group" aria-label="Language mode">
+        <button id="btn-zh" onclick="setLang('zh')">中文</button>
+        <button id="btn-en" onclick="setLang('en')">EN</button>
+        <button id="btn-bi" onclick="setLang('bi')">对照</button>
+      </div>
+      <button class="theme-btn" id="theme-btn" onclick="toggleTheme()" title="切换浓夜 / 日间画廊">☀️</button>
+    </div>
+  </div>
+</header>
+
+<main class="wrap">
+  <section class="hero">
+    <span class="badge">100% LOCAL IN BROWSER · ZERO API · FREE</span>
+    <h1 class="bi-stack">
+      <span class="zh">反 AI 味<span class="accent">文字听诊台</span></span>
+      <span class="en">Anti-Slop <span class="accent">Prose Scanner</span></span>
+    </h1>
+    <p class="lead zh">
+      所有扫描都在你的浏览器本地完成，不上传任何服务器。把刚写好的中/英文草稿粘进来，它会对照一份 40 多个常见套话的清单，标出命中的词和只靠“然后”平铺直叙的地方。
+    </p>
+    <p class="lead en">
+      Runs inside your browser—zero API calls, nothing leaves your machine. Paste an English or Chinese draft and it checks it against a list of 40-odd stock phrases, highlighting hits and flat "and then" stretches.
+    </p>
+  </section>
+
+  <section class="studio">
+    <div class="sample-row">
+      <span style="font-size:12.5px; color:var(--muted);" class="bi-inline"><span class="zh">加载样本：</span><span class="en">Try sample:</span></span>
+      <button class="chip" onclick="loadSample('zh')">中文 AI 套话样本</button>
+      <button class="chip" onclick="loadSample('en')">EN AI-Slop Sample</button>
+      <button class="chip bi-inline" onclick="clearInput()"><span class="zh">清空</span><span class="en">Clear</span></button>
+    </div>
+
+    <div class="studio-grid">
+      <div>
+        <textarea id="draft-input" placeholder="在这里粘贴你的草稿 / Paste your draft here..."></textarea>
+        <div class="btn-row">
+          <button class="btn btn-terra bi-inline" onclick="runScan()">
+            🩺 <span class="zh">执行听诊扫描</span><span class="en">Check Prose Pulse</span>
+          </button>
+          <button class="btn btn-outline bi-inline" id="copy-btn" onclick="copyReport()">
+            <span class="zh">复制体检小卡片</span><span class="en">Copy Summary Card</span>
+          </button>
+        </div>
+      </div>
+
+      <div class="readout">
+        <div class="score-top">
+          <div>
+            <div class="stat-k">STOCK-PHRASE INDEX · <span class="bi-inline"><span class="zh">套话指数（只按清单计数）</span><span class="en">list-based count only</span></span></div>
+            <div class="score-num" id="score-num">-- <small>/ 100</small></div>
+          </div>
+          <span class="v-tag b-warn" id="verdict">READY</span>
+        </div>
+        <p class="bi-stack" style="font-size:12.5px; color:var(--muted); line-height:1.65; margin:4px 0 12px;">
+          <span class="zh">这不是 AI 检测器：它只数清单里的词。分数低不代表是人写的，分数高也不代表是 AI 写的——只是提醒你回头看看这些地方。</span>
+          <span class="en">This is not an AI detector. It only counts words from a list: a low score doesn't mean a human wrote it, and a high score doesn't mean AI did. It just points you to spots worth a second look.</span>
+        </p>
+
+        <div class="mini-stats">
+          <div class="stat-cell">
+            <div class="stat-k bi-inline"><span class="zh">清单套话命中</span><span class="en">Listed stock phrases</span></div>
+            <div class="stat-v" id="m-cliche" style="color:var(--terra);">0</div>
+          </div>
+          <div class="stat-cell">
+            <div class="stat-k bi-inline"><span class="zh">平铺“然后” : 因果“但是/所以”</span><span class="en">Flat : Causal Pivots</span></div>
+            <div class="stat-v" id="m-ratio">0 : 0</div>
+          </div>
+        </div>
+
+        <div class="stat-k" style="margin-bottom:6px;">
+          <span class="zh">标色预览（<mark class="m-slop">赤陶=AI套话</mark> · <mark class="m-flat">琥珀=平铺</mark> · <mark class="m-good">松绿=因果</mark>）</span>
+          <span class="en" style="margin-left:6px;">Preview (<mark class="m-slop">Terra=Cliché</mark> · <mark class="m-flat">Amber=Flat</mark> · <mark class="m-good">Sage=Causal</mark>)</span>
+        </div>
+        <div class="xray" id="xray-out">
+          <span style="color:var(--faint);">Click a sample button or paste your draft to inspect it...</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="essay-wrap">
+    <article class="prose">
+      <div class="zh">
+        <h2>写初稿靠自己，改结构再请好莱坞帮忙</h2>
+        <p>大语言模型骨子里是个<strong>概率平滑器</strong>——它天生喜欢最安全、最对称、最像新闻通稿的句子。如果你把三幕式、15 节拍表直接丢给 AI 让它写初稿，它确实能把每个格子填满，但文章会悄悄失去人类最迷人的东西：<strong>摩擦力、意外感，以及真实的笨拙和代价</strong>。</p>
+        <p>所以我们在午夜小馆里定了条很轻松的规矩：<strong>动笔写初稿时把所有表格都合上，怎么顺手怎么写；写完之后，再花五分钟对照下面这五步轻轻理一遍结构。</strong></p>
+
+        <div class="step-card"><div class="step-k">STEP 01 · 前三行落差（马梅特三问）</div>删掉客套铺垫，前几句就亮出“原本以为 vs 实际发生”的反差，让读者一眼看明白：谁想要什么？搞砸了会怎样？为什么是现在？</div>
+        <div class="step-card"><div class="step-k">STEP 02 · 换掉隐形的“然后”（特雷·帕克法则）</div>翻看段落衔接处：如果两段之间只能接“然后 / 此外 / 第一第二”，试着改成<strong>“但是”</strong>（小转折）或<strong>“所以”</strong>（因果推进），文字立刻就会自己往前跑。</div>
+        <div class="step-card"><div class="step-k">STEP 03 · 中点换气（35mm 换卷节奏）</div>读到文章一半时，打破前半段的一个浅层结论；长文每 700 字左右，顺手替读者问出一句心里正嘀咕的反驳，让阅读像聊天一样有来有回。</div>
+        <div class="step-card"><div class="step-k">STEP 04 · 留一点真实的“笨拙与代价”</div>丹·哈蒙的 8 步故事圈里，最让人产生信任的不是“后来成功了”，而是最初的<strong>犹豫不信</strong>和拿到甜头后摔的那一跤。敢写出走过的弯路，读者才会真信你的经验。</div>
+        <div class="step-card"><div class="step-k">STEP 05 · 保护你的原味（防 AI 磨平红线）</div>如果请 AI 帮忙审稿，请它只当<strong>听诊医生</strong>、别当语文老师——先让它圈出你写得最鲜活的 2–3 句话承诺绝不修改，再只标出节奏发平的地方，剩下的留给你自己定夺。</div>
+      </div>
+
+      <div class="en">
+        <h2>Write Like a Human First. Audit Gently Afterwards.</h2>
+        <p>LLMs are mechanical <strong>probability smoothers</strong>. Ask one to "polish" a messy draft and it sands off dry humor, sharp opinions, and bruised honesty—handing back polite corporate mush. Meanwhile, human attention runs on friction, contrast, and lived stakes.</p>
+        <p>Our bistro rule is relaxed and simple: <strong>close every framework while writing your first draft. Once it's out, spend five quiet minutes checking these five beats.</strong></p>
+
+        <div class="step-card"><div class="step-k">STEP 01 · THE 3-LINE EXPECTATION GAP (MAMET'S 3 QUESTIONS)</div>Trim throat-clearing intros. Open with expectation colliding with reality: Who wants what? What happens if they fail? Why now?</div>
+        <div class="step-card"><div class="step-k">STEP 02 · REPLACE "AND THEN" WITH "BUT / THEREFORE"</div>Scan paragraph seams. Swap flat listicle glue ("also / furthermore") for <strong>BUT</strong> (contrast) or <strong>THEREFORE</strong> (consequence).</div>
+        <div class="step-card"><div class="step-k">STEP 03 · MIDPOINT TURN & REEL-CHANGE BREATHING</div>Around the 50% mark, complicate an early assumption. Every ~400 words, voice the skeptical reader's question out loud.</div>
+        <div class="step-card"><div class="step-k">STEP 04 · KEEP THE HUMAN SCARS (STORY CIRCLE STEP 6)</div>Skip frictionless "I tried X and 10x'd" hype. Keep your initial skepticism (Refusal) and the real cost or detour you paid along the way.</div>
+        <div class="step-card"><div class="step-k">STEP 05 · LOCK YOUR VOICE (THE ANTI-NEUTER RULE)</div>Ask Claude, Gemini, or ChatGPT to act as a calm pulse-checker—never an English teacher. Force it to quote 2–3 of your sharpest lines and swear not to touch them.</div>
+      </div>
+
+      <div class="cta-panel">
+        <h3 class="bi-stack">
+          <span class="zh">🧰 想直接把这套审稿助手装进 Claude / Gemini / ChatGPT？</span>
+          <span class="en">🧰 Want This Voice-Safe Audit System Inside Claude, Gemini, or ChatGPT?</span>
+        </h3>
+        <p class="zh" style="margin-bottom:14px; font-size:15px;">打包好了中英两版 System Prompt（含废词黑名单和“先保护原句”指令）、一张 Markdown 速查卡，以及一篇改前改后示例。4 个文件的 ZIP，免费下载。</p>
+        <p class="en" style="margin-bottom:18px; font-size:14.5px; color:var(--muted);">A 4-file ZIP: EN & CN system prompts (with the "protect your best lines" rule), a Markdown audit sheet, and a worked Before/After example. Free download.</p>
+        <a class="btn btn-terra bi-inline" href="/kit/Anti-Slop-RedTeam-Kit-v1.zip" download>
+          <span class="zh">免费下载 4 文件套件</span><span class="en">Free download (4 files)</span> ↓
+        </a>
+      </div>
+    </article>
+
+    <aside class="side-stick">
+      <div class="check-card">
+        <div class="check-h">
+          <span class="bi-inline"><span class="zh">发稿前五步自检</span><span class="en">5-Step Check</span></span>
+          <span id="c-cnt" style="font-family:var(--mono); color:var(--sage);">0 / 5</span>
+        </div>
+        <label class="chk"><input type="checkbox" class="cbox"><span class="bi-stack"><span class="zh">前三行有预期落差</span><span class="en">3-line expectation gap</span></span></label>
+        <label class="chk"><input type="checkbox" class="cbox"><span class="bi-stack"><span class="zh">“然后”已换成“但是/所以”</span><span class="en">Swapped "and then" → But/So</span></span></label>
+        <label class="chk"><input type="checkbox" class="cbox"><span class="bi-stack"><span class="zh">中段有一次视角转折</span><span class="en">Clear midpoint turn</span></span></label>
+        <label class="chk"><input type="checkbox" class="cbox"><span class="bi-stack"><span class="zh">保留了真实犹豫与代价</span><span class="en">Real skepticism & cost kept</span></span></label>
+        <label class="chk"><input type="checkbox" class="cbox"><span class="bi-stack"><span class="zh">保住了最鲜活的活人原句</span><span class="en">Sharp voice spikes intact</span></span></label>
+        <div class="chk-foot bi-inline" id="c-stat"><span class="zh">慢慢勾，不用赶</span><span class="en">Take your time</span></div>
+      </div>
+
+      <a class="btn btn-outline bi-inline" style="width:100%;" href="/kit/Anti-Slop-RedTeam-Kit-v1.zip" download>
+        <span class="zh">免费下载 Prompt 套件</span><span class="en">Download Prompt Kit (free)</span> ↓
+      </a>
+    </aside>
+  </section>
+
+  <footer>
+    <span>MIDNIGHT SILICON BISTRO · /REDTEAM/ · 100% LOCAL BROWSER TOOL</span>
+    <a href="/">← Back to aisummoner.com</a>
+  </footer>
+</main>
+
+<script>
+  function setLang(lang) {
+    if (!['zh', 'en', 'bi'].includes(lang)) lang = 'zh';
+    document.documentElement.setAttribute('data-lang', lang);
+    document.documentElement.setAttribute('lang', lang === 'en' ? 'en' : 'zh-CN');
+    document.getElementById('btn-zh').classList.toggle('on', lang === 'zh');
+    document.getElementById('btn-en').classList.toggle('on', lang === 'en');
+    document.getElementById('btn-bi').classList.toggle('on', lang === 'bi');
+    try { localStorage.setItem('aisummoner_lang', lang); } catch(e) {}
+  }
+  function setTheme(theme) {
+    if (!['night', 'day'].includes(theme)) theme = 'night';
+    document.documentElement.setAttribute('data-theme', theme);
+    document.getElementById('theme-btn').textContent = theme === 'night' ? '☀️' : '🌙';
+    try { localStorage.setItem('aisummoner_theme', theme); } catch(e) {}
+  }
+  function toggleTheme() { setTheme(document.documentElement.getAttribute('data-theme') === 'night' ? 'day' : 'night'); }
+
+  (function init() {
+    let sl = null, st = null;
+    try { sl = localStorage.getItem('aisummoner_lang'); st = localStorage.getItem('aisummoner_theme'); } catch(e) {}
+    const qLang = new URLSearchParams(window.location.search).get('lang');
+    if (['zh', 'en', 'bi'].includes(qLang)) setLang(qLang);
+    else if (['zh', 'en', 'bi'].includes(sl)) setLang(sl);
+    else setLang((navigator.language || '').toLowerCase().startsWith('zh') ? 'zh' : 'en');
+    setTheme((st === 'day' || st === 'night') ? st : 'night');
+  })();
+
+  const SLOP = [
+    "总而言之","综上所述","不可否认","值得注意的是","不仅如此","在当今快速发展的时代","在当今时代","一把双刃剑","归根结底","颠覆性","赋能","生态闭环","无缝衔接","深度思考","毋庸置疑","众所周知","由此可见","换句话说","与此同时","显而易见",
+    "in today's fast-paced world","it's important to note","it is important to note","needless to say","at the end of the day","in conclusion","delve","tapestry","game-changer","game changer","paradigm shift","testament","leverage","elevate","unlock","nuanced","landscape","foster","holistic","seamless","seamlessly","cutting-edge","revolutionize"
+  ];
+  const FLAT = [
+    "然后","此外","另外","接下来","第一，","第二，","第三，","首先，","其次，","最后，",
+    "and then","furthermore","moreover","additionally","in addition","firstly","secondly","thirdly","next,"
+  ];
+  const CAUSAL = [
+    "但是","然而","不过","可是","所以","因此","结果","偏偏","直到",
+    "but ","however","yet ","therefore","consequently","instead","until ","except "
+  ];
+  const SAMPLES = {
+    zh: "在当今快速发展的时代，我最近用 AI 搭了一个颠覆性的自动化内容工作流，赋能我的日常创作。首先，我把很多写作规则写进了配置里，然后我又装了十几个插件，实现无缝衔接。此外，我还加入了一些模板。不仅如此，我觉得这个生态闭环非常强大。值得注意的是，后来生成速度变慢了，然后我删掉了一些插件。总而言之，大家用 AI 工具的时候要深度思考，这是一把双刃剑。",
+    en: "In today's fast-paced world, it's important to note that AI is a true game-changer reshaping our digital landscape. Firstly, I installed twelve plugins to unlock seamless productivity, and then I added a massive tapestry of prompts to elevate my workflow. Furthermore, I wanted to leverage cutting-edge automation. Moreover, everything slowed down, and then I removed half the plugins. In conclusion, at the end of the day, thoughtful prompt design is a nuanced paradigm shift."
+  };
+
+  let lastCard = "";
+  function loadSample(l) { document.getElementById('draft-input').value = SAMPLES[l]; runScan(); }
+  function clearInput() {
+    document.getElementById('draft-input').value = "";
+    document.getElementById('score-num').innerHTML = '-- <small>/ 100</small>';
+    document.getElementById('m-cliche').textContent = '0';
+    document.getElementById('m-ratio').textContent = '0 : 0';
+    document.getElementById('verdict').textContent = 'READY';
+    document.getElementById('verdict').className = 'v-tag b-warn';
+    document.getElementById('xray-out').innerHTML = '<span style="color:var(--faint);">Cleared. Paste a draft whenever you are ready.</span>';
+    lastCard = "";
+  }
+  function escH(s) { return s.replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;"); }
+  function escR(s) { return s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'); }
+
+  function runScan() {
+    const raw = document.getElementById('draft-input').value.trim();
+    if (!raw) return;
+    const low = raw.toLowerCase();
+    let sH = 0, fH = 0, cH = 0;
+    SLOP.forEach(t => { const m = low.match(new RegExp(escR(t.toLowerCase()), 'g')); if (m) sH += m.length; });
+    FLAT.forEach(t => { const m = low.match(new RegExp(escR(t.toLowerCase()), 'g')); if (m) fH += m.length; });
+    CAUSAL.forEach(t => { const m = low.match(new RegExp(escR(t.toLowerCase()), 'g')); if (m) cH += m.length; });
+
+    const lf = Math.max(1, raw.length / 260);
+    let rs = (sH * 14 + fH * 7 - cH * 5) / Math.sqrt(lf);
+    if (sH > 0 && rs < 18) rs = 18 + sH * 6;
+    const score = Math.max(0, Math.min(100, Math.round(rs)));
+
+    document.getElementById('score-num').innerHTML = score + ' <small>/ 100</small>';
+    document.getElementById('m-cliche').textContent = sH;
+    document.getElementById('m-ratio').textContent = fH + ' : ' + cH;
+
+    const b = document.getElementById('verdict');
+    let vt = "";
+    if (score >= 55) { vt = "MANY LISTED PHRASES"; b.className = "v-tag b-bad"; }
+    else if (score >= 25) { vt = "SOME LISTED PHRASES"; b.className = "v-tag b-warn"; }
+    else { vt = sH === 0 ? "NONE FROM THE LIST" : "FEW LISTED PHRASES"; b.className = "v-tag b-good"; }
+    b.textContent = vt;
+
+    const all = [
+      ...SLOP.map(t => ({t, c: 'm-slop'})),
+      ...FLAT.map(t => ({t, c: 'm-flat'})),
+      ...CAUSAL.map(t => ({t, c: 'm-good'}))
+    ].sort((a, b) => b.t.length - a.t.length);
+    const cmap = {}; all.forEach(x => cmap[x.t.toLowerCase()] = x.c);
+    const pat = new RegExp('(' + all.map(x => escR(x.t)).join('|') + ')', 'gi');
+    document.getElementById('xray-out').innerHTML = escH(raw).replace(pat, m => `<mark class="${cmap[m.toLowerCase()]||'m-slop'}">${m}</mark>`);
+    lastCard = `🩺 Prose Pulse Check — Stock-phrase index: ${score}/100 (${vt})\n• Listed phrases: ${sH} | Flat vs Causal Pivots: ${fH} : ${cH}\nList-based word count, not an AI detector. Checked locally at https://aisummoner.com/redteam/`;
+  }
+
+  async function copyReport() {
+    if (!lastCard) runScan();
+    if (!lastCard) return;
+    const btn = document.getElementById('copy-btn');
+    try { await navigator.clipboard.writeText(lastCard); } catch(e) {}
+    const old = btn.innerHTML; btn.textContent = '✓ 已复制 / Copied';
+    setTimeout(() => btn.innerHTML = old, 1600);
+  }
+
+  const cbs = document.querySelectorAll('.cbox');
+  cbs.forEach(c => c.addEventListener('change', () => {
+    const n = Array.from(cbs).filter(x => x.checked).length;
+    document.getElementById('c-cnt').textContent = n + ' / 5';
+    const st = document.getElementById('c-stat');
+    if (n === 5) { st.textContent = '✨ 5/5 节奏很舒服，可以发布了'; st.classList.add('ok'); }
+    else { st.textContent = n + ' / 5'; st.classList.remove('ok'); }
+  }));
+
+</script>
+</body>
+</html>
