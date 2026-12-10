@@ -33,4 +33,5 @@
 
 - Content signals (see /robots.txt): search=yes, ai-input=yes, ai-train=no.
 - X: https://x.com/HustleAesthete
+- Email: hello@aisummoner.com
 - Sitemap: https://aisummoner.com/sitemap.xml

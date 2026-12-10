@@ -7,4 +7,4 @@ and a local writing scanner.
 This repo is the site itself: every file here is published at https://aisummoner.com/.
 Plain HTML, no build step.
 
-Contact: X [@HustleAesthete](https://x.com/HustleAesthete)
+Contact: X [@HustleAesthete](https://x.com/HustleAesthete) · hello@aisummoner.com
