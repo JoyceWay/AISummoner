@@ -1255,6 +1255,48 @@
   }
   .lb-stage img { width: 100%; height: 100%; max-height: none; object-fit: cover; border-radius: 0; }
   .lb-hint { font-family: var(--mono); font-size: 11.5px; color: #6B727C; }
+
+  /* =========================================================
+     V4.5 — POSITIONING COPY: hero words, two-track menu, footer signature
+     ========================================================= */
+  .hero-en-sublock.hero-en-line {
+    text-transform: none; white-space: normal; text-wrap: balance; letter-spacing: 0.01em;
+    font-weight: 600; font-style: italic; color: var(--ink-soft); line-height: 1.25;
+    font-size: clamp(21px, 2vw, 28px); margin-top: 6px; margin-bottom: 20px;
+  }
+  .hero-sub-zh, .hero-sub-en { text-wrap: balance; }
+  .hero-title-en.hero-title-line { font-size: clamp(36px, 3.75vw, 54px); line-height: 1.06; }
+  .hero-title-line .hl { display: block; text-wrap: balance; }
+  .hero-title-line .c-ivory, .hero-title-line .c-terra { display: inline; font-size: inherit; letter-spacing: inherit; margin: 0; }
+  [data-lang="en"] .hero-sub-en {
+    font-family: var(--serif-en); font-size: 22px; font-weight: 600; line-height: 1.35;
+    text-transform: none; letter-spacing: 0.01em; color: var(--ink-soft);
+  }
+  .hero-sub-en { margin-bottom: 26px; }
+
+  section.menu-wing { padding: 64px 0 56px; border-bottom: 1px solid var(--line); }
+  .track-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; }
+  .track-card {
+    position: relative; display: block;
+    background: var(--card); border: 1px solid var(--line); border-radius: 14px;
+    padding: 30px 34px 34px; box-shadow: var(--shadow-card);
+    transition: transform 0.22s ease, border-color 0.22s ease;
+  }
+  .track-card:hover { transform: translateY(-3px); border-color: var(--ochre); }
+  .track-t { font-family: var(--serif-cn); font-weight: 700; font-size: 23px; color: var(--indigo); line-height: 1.35; margin-bottom: 12px; }
+  .track-t .track-en { font-family: var(--serif-en); font-weight: 600; font-size: 1.08em; letter-spacing: 0.01em; }
+  [data-lang="en"] .track-t { font-family: var(--serif-en); font-size: 30px; line-height: 1.15; }
+  .track-p { font-size: 15px; color: var(--ink-soft); line-height: 1.85; max-width: 520px; }
+  [data-lang="bi"] .track-p.en { margin-top: 6px; margin-bottom: 0; font-size: 14px; color: var(--muted); }
+  .track-go { position: absolute; right: 26px; bottom: 18px; font-size: 17px; color: var(--ochre); opacity: 0.8; }
+  .house-rules { margin-top: 34px; text-align: center; font-size: 14px; letter-spacing: 0.06em; color: var(--muted); }
+  [data-lang="bi"] .house-rules .en { display: block; margin-top: 2px; font-size: 13px; letter-spacing: 0.03em; }
+
+  @media (max-width: 1040px) {
+    .track-grid { grid-template-columns: 1fr; }
+    .track-card { padding: 26px 22px 34px; }
+    section.menu-wing { padding: 46px 0 42px; }
+  }
 </style>
 <script type="application/ld+json">
 {
@@ -1348,44 +1390,31 @@
       <!-- Left Editorial Column -->
       <div>
         <div class="ex-badge">
-          <span>PERMANENT EXHIBITION<span class="zh"> · 午夜小馆常设展</span> № 01</span>
+          <span>AISUMMONER · <span class="zh">午夜硅基小馆 / </span>MIDNIGHT SILICON BISTRO</span>
         </div>
 
         <!-- Chinese / Bilingual Display Title -->
         <h1 class="hero-title-zh zh">
-          <span class="c-ivory">午夜</span><span class="c-terra">硅基小馆</span>
+          <span class="c-ivory">午夜，</span><span class="c-terra">一盏灯，</span><br><span class="c-ivory">一本好书。</span>
         </h1>
-        <div class="hero-en-sublock zh">MIDNIGHT SILICON BISTRO</div>
+        <div class="hero-en-sublock hero-en-line zh">Midnight, one lamp, one good book.</div>
 
         <!-- Pure English Display Title -->
-        <h1 class="hero-title-en en-only">
-          <span class="c-ivory">MIDNIGHT</span>
-          <span class="c-terra">SILICON BISTRO</span>
+        <h1 class="hero-title-en hero-title-line en-only">
+          <span class="hl"><span class="c-ivory">Midnight,</span> <span class="c-terra">one lamp,</span></span>
+          <span class="hl"><span class="c-ivory">one good book.</span></span>
         </h1>
 
-        <div class="hero-sub-zh zh">学 AI，不必那么紧张 · 从一家深夜小馆开始</div>
-        <div class="hero-sub-en">LEARN AI SLOWLY · READ DEEP BOOKS · KEEP YOUR VOICE</div>
-
-        <p class="hero-desc zh">
-          不催你赶风口，也不卖焦虑药。这里陈列着一张给成年人的免费 6 个月 AI 工程地图、八本每晚十分钟的经典中英伴读，以及帮你留住活人语气的本地文字听诊台。推门坐下，慢慢逛。
-        </p>
-        <p class="hero-desc en">
-          No hype, no sterile AI slop. Curated by <strong>Apprentice Conjurer</strong>: a free 6-month AI engineering atlas for adults, eight ten-minute-a-night bilingual book companions, and a zero-API browser scanner that keeps AI from smoothing out your voice.
-        </p>
-
-        <ul class="hero-list">
-          <li><span class="zh">24 周 AI 工程学习地图册</span><span class="li-sep zh"> // </span><span class="li-en">24-Week Interactive Atlas</span></li>
-          <li><span class="zh">深夜伴读：八本硬核思想名著</span><span class="li-sep zh"> // </span><span class="li-en">8 Bilingual Book Companions</span></li>
-          <li><span class="zh">后厨写作：本地反 AI 味文字听诊台</span><span class="li-sep zh"> // </span><span class="li-en">Local Prose Scanner</span></li>
-        </ul>
+        <div class="hero-sub-zh zh">每晚十分钟，用故事把 AI 慢慢读懂。</div>
+        <div class="hero-sub-en">Ten minutes a night. Understand AI slowly, through stories.</div>
 
         <!-- Dual Action Buttons -->
         <div class="hero-btns">
-          <a class="btn-gallery btn-terra" href="/atlas">
-            <span class="zh">打开地图 / </span>OPEN ATLAS →
+          <a class="btn-gallery btn-terra" href="#library">
+            <span class="zh">翻开今晚的一章 / </span>Open tonight's chapter →
           </a>
-          <a class="btn-gallery btn-outline" href="/redteam/">
-            <span class="zh">文字听诊台 / </span>PROSE SCANNER
+          <a class="btn-gallery btn-outline" href="/atlas#/6m">
+            <span class="zh">从第 1 周开始 / </span>Start at week 1 →
           </a>
         </div>
 
@@ -1464,6 +1493,27 @@
 </section>
 
 <main>
+  <!-- TWO-TRACK MENU -->
+  <section class="menu-wing" aria-label="两条路 · Two tracks">
+    <div class="container">
+      <div class="track-grid">
+        <a class="track-card" href="#library">
+          <h2 class="track-t"><span class="zh">夜读 · </span><span class="track-en">Night Readings</span></h2>
+          <p class="track-p zh">先懂智能，再谈工具。改变我们理解知识与心智的几本书，一夜一章。</p>
+          <p class="track-p en">Understand intelligence before tools. The books that changed how we think about knowledge and minds, one chapter a night.</p>
+          <span class="track-go" aria-hidden="true">→</span>
+        </a>
+        <a class="track-card" href="#atlas">
+          <h2 class="track-t"><span class="zh">路线 · </span><span class="track-en">The Route</span></h2>
+          <p class="track-p zh">24 周，一步不跳。从原理到工程，一周一站。</p>
+          <p class="track-p en">24 weeks, no skipped steps. From principles to engineering, one station a week.</p>
+          <span class="track-go" aria-hidden="true">→</span>
+        </a>
+      </div>
+      <p class="house-rules"><span class="zh">不追热点 · 不端没人把关的 AI 泔水 · 不贩卖焦虑。</span><span class="en">No hype. No unchecked AI slop. No panic.</span></p>
+    </div>
+  </section>
+
   <!-- 01 // LEARNING ATLAS GALLERY -->
   <section id="atlas" class="gallery-wing">
     <div class="container">
