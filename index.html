@@ -1292,10 +1292,25 @@
   .house-rules { margin-top: 34px; text-align: center; font-size: 14px; letter-spacing: 0.06em; color: var(--muted); }
   [data-lang="bi"] .house-rules .en { display: block; margin-top: 2px; font-size: 13px; letter-spacing: 0.03em; }
 
+  .foot-sign { padding: 28px 0 26px; border-top: 1px solid var(--line); text-align: center; }
+  .sign-line { font-family: var(--serif-cn); font-size: 15px; letter-spacing: 0.05em; color: var(--ink-soft); margin-bottom: 14px; }
+  .sign-line .en { font-family: var(--serif-en); font-style: italic; font-size: 17px; letter-spacing: 0.01em; }
+  [data-lang="bi"] .sign-line .en { display: block; margin-top: 2px; font-size: 15px; color: var(--muted); }
+  .eco-bar { display: flex; flex-wrap: wrap; justify-content: center; align-items: baseline; gap: 6px 14px; font-size: 13px; }
+  .eco-bar a { color: var(--ink-soft); white-space: nowrap; transition: color 0.2s; }
+  .eco-bar a:hover { color: var(--terra); }
+  .eco-k { font-family: var(--mono); font-size: 11px; letter-spacing: 0.06em; color: var(--faint); margin-right: 6px; }
+  .eco-bar a[aria-current] { color: var(--ochre); }
+  .eco-bar a[aria-current] .eco-k { color: var(--ochre); opacity: 0.8; }
+  .eco-dot { color: var(--faint); }
+
   @media (max-width: 1040px) {
     .track-grid { grid-template-columns: 1fr; }
     .track-card { padding: 26px 22px 34px; }
     section.menu-wing { padding: 46px 0 42px; }
+  }
+  @media (max-width: 560px) {
+    .eco-dot { display: none; }
   }
 </style>
 <script type="application/ld+json">
@@ -1827,6 +1842,12 @@
         <p class="en" style="margin-bottom:10px;">
           A personal reading & AI site run by <strong>Apprentice Conjurer</strong>. Everything here is currently free.
         </p>
+        <p class="zh" style="margin-bottom:10px;">
+          店主白天在 <a href="https://conjurerlab.com" target="_blank" rel="noopener" style="color:var(--sage); text-decoration:underline;">ConjurerLab</a> 画漫画、做审计。
+        </p>
+        <p class="en" style="margin-bottom:10px;">
+          By day, the host draws comics and runs audits at <a href="https://conjurerlab.com" target="_blank" rel="noopener" style="color:var(--sage); text-decoration:underline;">ConjurerLab</a>.
+        </p>
         <div style="font-family:var(--mono); font-size:12px;">
           Contact · <a href="https://x.com/HustleAesthete" target="_blank" rel="noopener" style="color:var(--sage); text-decoration:underline;">@HustleAesthete on X</a> · <a href="mailto:hello@aisummoner.com" style="color:var(--sage); text-decoration:underline;">hello@aisummoner.com</a>
         </div>
@@ -1852,6 +1873,19 @@
           <li><a href="https://buy.stripe.com/bJeeVe8SE9md7Y21U7dfG03" target="_blank" rel="noopener">🏮 <span class="bi-inline"><span class="zh">为小馆续灯油 ($6.66)</span><span class="en">Lantern Oil ($6.66)</span></span> ↗</a></li>
         </ul>
       </div>
+    </div>
+
+    <div class="foot-sign">
+      <p class="sign-line"><span class="zh">见习召唤师。白天拆系统，深夜讲故事。</span><span class="en">Apprentice Conjurer. Taking systems apart by day, telling stories by night.</span></p>
+      <nav class="eco-bar" aria-label="见习召唤师的站点 · Apprentice Conjurer's sites">
+        <a href="https://conjurerlab.com"><span class="eco-k"><span class="zh">主站</span><span class="bi-only"> / </span><span class="en">Home</span></span>ConjurerLab</a>
+        <span class="eco-dot" aria-hidden="true">·</span>
+        <a href="https://aisummoner.com" aria-current="page"><span class="eco-k"><span class="zh">夜读</span><span class="bi-only"> / </span><span class="en">Night reading</span></span>AISummoner</a>
+        <span class="eco-dot" aria-hidden="true">·</span>
+        <a href="https://hustleaesthete.com"><span class="eco-k"><span class="zh">拆解</span><span class="bi-only"> / </span><span class="en">Case studies</span></span>HustleAesthete</a>
+        <span class="eco-dot" aria-hidden="true">·</span>
+        <a href="https://conjurer.us"><span class="eco-k"><span class="zh">工具</span><span class="bi-only"> / </span><span class="en">Tools</span></span>conjurer.us</a>
+      </nav>
     </div>
 
     <div class="foot-bottom">
